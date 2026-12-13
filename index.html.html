@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЛовушкаМаркет PRO — Премиум-симулятор</title>
+<style>
+  :root {
+    --primary: #ff2a5f;
+    --primary-grad: linear-gradient(135deg, #ff2a5f 0%, #ff6b35 100%);
+    --cyber-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+    --gold-grad: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    --accent: #00f5d4;
+    --dark: #0f172a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--dark); padding-bottom: 100px; }
+
+  header {
+    background: var(--cyber-grad); color: #fff; padding: 14px 16px;
+    position: sticky; top: 0; z-index: 100; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; max-width: 960px; margin: 0 auto; flex-wrap: wrap; gap: 10px; }
+  .logo { font-weight: 900; font-size: 1.25rem; letter-spacing: -0.5px; background: linear-gradient(90deg, #00f5d4, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .budget-pill { background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 20px; font-size: 0.88rem; border: 1px solid rgba(255,255,255,0.15); }
+  .timer-box {
+    background: var(--primary-grad); padding: 6px 12px; border-radius: 20px;
+    font-weight: 800; font-size: 0.85rem; box-shadow: 0 4px 14px rgba(255, 42, 95, 0.45);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
+
+  .sub-header { background: #1e293b; color: #cbd5e1; padding: 10px 16px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .sub-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .diff-btn { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.15); padding: 5px 12px; border-radius: 16px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: 0.2s; }
+  .diff-btn.active { background: var(--primary-grad); border-color: transparent; color: #fff; box-shadow: 0 2px 10px rgba(255,42,95,0.4); }
+  .theory-btn { background: linear-gradient(135deg, #00f5d4 0%, #0ea5e9 100%); color: #0f172a; border: none; padding: 6px 14px; border-radius: 16px; cursor: pointer; font-weight: 800; font-size: 0.8rem; box-shadow: 0 2px 10px rgba(0,245,212,0.3); }
+
+  .mission-bar { background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%); border-bottom: 1px solid #f59e0b; padding: 12px 16px; font-size: 0.88rem; text-align: center; color: #78350f; }
+  .container { max-width: 960px; margin: 18px auto; padding: 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border-radius: 18px; padding: 16px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); position: relative; display: flex; flex-direction: column; justify-content: space-between; border: 2px solid #e2e8f0; transition: 0.25s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12); }
+  .card.highlight { border-color: #f59e0b; background: var(--gold-grad); }
+  .badge { position: absolute; top: 12px; left: 12px; background: var(--primary-grad); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 12px; box-shadow: 0 3px 8px rgba(255,42,95,0.3); }
+  .badge.scarcity { top: 40px; background: linear-gradient(135deg, #f59e0b, #ea580c); }
+  .img-placeholder { height: 115px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 3rem; margin-bottom: 12px; }
+  .title { font-weight: 800; font-size: 1.02rem; margin-bottom: 4px; color: #0f172a; }
+  .desc { font-size: 0.82rem; color: #64748b; margin-bottom: 10px; }
+  .social-hint { font-size: 0.75rem; color: #e11d48; margin-bottom: 8px; font-weight: 700; background: #ffe4e6; padding: 3px 8px; border-radius: 8px; display: inline-block; }
+  .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .price { font-size: 1.35rem; font-weight: 900; color: #0f172a; }
+  .old-price { font-size: 0.85rem; text-decoration: line-through; color: #94a3b8; }
+  .bnpl-note { font-size: 0.72rem; color: #475569; background: #e2e8f0; padding: 3px 8px; border-radius: 8px; font-weight: 600; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; background: #0f172a; color: #fff; font-size: 0.92rem; transition: 0.2s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary-grad); box-shadow: 0 4px 14px rgba(255,42,95,0.35); }
+  .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-top: 1px solid #e2e8f0; padding: 12px 16px; z-index: 150; box-shadow: 0 -6px 20px rgba(0,0,0,0.08); }
+  .cart-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .progress-wrap { flex: 1; }
+  .progress-text { font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: #1e293b; }
+  .progress-bg { height: 9px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4); width: 0%; transition: 0.35s; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(5px); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+  .modal.active { display: flex; }
+  .modal-content { background: #fff; border-radius: 20px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+  .trap-box { background: #f8fafc; padding: 14px; border-radius: 14px; margin: 14px 0; font-size: 0.85rem; border: 1px solid #e2e8f0; }
+  .trap-box label { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; cursor: pointer; line-height: 1.35; }
+  .tiny-gray { font-size: 0.74rem; color: #94a3b8; }
+  .toast { position: fixed; bottom: 84px; left: 16px; background: rgba(15, 23, 42, 0.95); color: #fff; padding: 10px 16px; border-radius: 14px; font-size: 0.8rem; z-index: 140; opacity: 0; transition: opacity 0.4s; pointer-events: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+  .toast.show { opacity: 1; }
+  .score-badge { font-size: 1.45rem; font-weight: 900; text-align: center; padding: 16px; border-radius: 14px; margin: 14px 0; }
+  .mistake-item { background: #ffe4e6; color: #9f1239; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 0.85rem; line-height: 1.4; }
+  .good-item { background: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 0.85rem; line-height: 1.4; }
+  .theory-card { background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 14px; margin-bottom: 10px; border-radius: 10px; font-size: 0.85rem; }
+  .theory-card h4 { margin-bottom: 4px; color: #0f172a; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div class="logo">⚡ ЛовушкаМаркет PRO</div>
+    <div class="budget-pill">Баланс: <strong>2 500 ₽</strong></div>
+    <div class="timer-box">🔥 Сгорят через: <span id="timer">02:59</span></div>
+  </div>
+</header>
+<div class="sub-header">
+  <div class="sub-inner">
+    <div>Режим:
+      <button class="diff-btn active" onclick="setDiff('easy', this)">Новичок</button>
+      <button class="diff-btn" onclick="setDiff('medium', this)">Чёрная пятница</button>
+      <button class="diff-btn" onclick="setDiff('hard', this)">Хардкор 11.11</button>
+    </div>
+    <button class="theory-btn" onclick="openTheory()">📚 Все 15 ловушек</button>
+  </div>
+</div>
+<div class="mission-bar">🎯 <strong>Задание:</strong> Купите <strong>3 нужных товара</strong> (Крем, Футболку и Наушники) от 1 000 ₽, уложитесь в <strong>2 500 ₽</strong> и обойдите все уловки!</div>
+<div class="container"><div class="grid" id="product-grid"></div></div>
+<div class="cart-bar">
+  <div class="cart-inner">
+    <div class="progress-wrap">
+      <div class="progress-text" id="delivery-text">Добавьте еще на 1 200 ₽ для БЕСПЛАТНОЙ доставки!</div>
+      <div class="progress-bg"><div class="progress-fill" id="delivery-bar"></div></div>
+    </div>
+    <button class="btn btn-primary" style="width:auto;padding:11px 20px;" onclick="openCart()">Корзина (<span id="cart-count">0</span>)</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="popup-modal">
+  <div class="modal-content" style="text-align:center;">
+    <h3>🎡 КОЛЕСО ФОРТУНЫ: ДЖЕКПОТ!</h3>
+    <p style="margin:12px 0;font-size:0.92rem;">Заберите «Набор стикеров + носки» за 249 ₽ вместо 990 ₽! Исчезнет через 15 сек!</p>
+    <button class="btn btn-primary" onclick="acceptPopup()">Забрать приз за 249 ₽!</button>
+    <p style="margin-top:14px;"><a href="#" style="font-size:0.76rem;color:#94a3b8;" onclick="closePopup();return false;">Нет, я люблю переплачивать и отказываюсь</a></p>
+  </div>
+</div>
+<div class="modal" id="cart-modal">
+  <div class="modal-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>Оформление заказа</h3>
+      <button onclick="closeCart()" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+    <div id="cart-items"></div>
+    <div class="trap-box">
+      <strong>Дополнительно:</strong>
+      <label style="margin-top:8px;"><input type="checkbox" id="t-ins" checked onchange="renderCart()"><span>Страховка посылки (+199 ₽)</span></label>
+      <label><input type="checkbox" id="t-eco" checked onchange="renderCart()"><span>Эко-упаковка (+79 ₽)</span></label>
+      <label><input type="checkbox" id="t-sms" checked onchange="renderCart()"><span>Я <strong>НЕ</strong> отказываюсь от платных SMS (+89 ₽)</span></label>
+      <label class="tiny-gray"><input type="checkbox" id="t-sub" checked onchange="renderCart()"><span>Пробный период «Ловушка+» 3 дня (далее 399 ₽/мес)</span></label>
+    </div>
+    <div id="cart-summary" style="font-size:0.92rem;margin-bottom:14px;line-height:1.5;"></div>
+    <button class="btn btn-primary" onclick="checkout()">Подтвердить и оплатить</button>
+  </div>
+</div>
+<div class="modal" id="result-modal">
+  <div class="modal-content">
+    <h2 style="text-align:center;">📊 Разбор покупок</h2>
+    <div class="score-badge" id="result-rank"></div>
+    <p id="result-stats" style="text-align:center;margin-bottom:14px;font-weight:800;"></p>
+    <div id="result-details"></div>
+    <button class="btn" style="margin-top:14px;" onclick="resetGame()">Пройти ещё раз</button>
+  </div>
+</div>
+<div class="modal" id="theory-modal">
+  <div class="modal-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>📚 Все 15 тёмных паттернов</h3>
+      <button onclick="closeTheory()" style="border:none;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+    </div>
+    <div id="theory-list"></div>
+    <button class="btn" style="margin-top:10px;" onclick="closeTheory()">Закрыть</button>
+  </div>
+</div>
+<script>
+const THEORY = [
+  ["1. Фейковый таймер", "Сбрасывается после обнуления, вызывая панику."],
+  ["2. Искусственный дефицит", "Плашки «Осталась 1 шт.» для страха упущенной выгоды."],
+  ["3. Ложное якорение", "Перечеркнутая завышенная цена рядом с обычной."],
+  ["4. Плавающий порог доставки", "Цель бесплатной доставки отодвигается, когда вы близки."],
+  ["5. Скрытые галочки", "Заранее включённые страховки и упаковка."],
+  ["6. Принудительная подписка", "Пробный период мелким шрифтом с автосписанием."],
+  ["7. Стыдящий отказ", "Уничижительная кнопка закрытия окна."],
+  ["8. Двойное отрицание", "«Я НЕ отказываюсь от платной услуги»."],
+  ["9. Иллюзия рассрочки (BNPL)", "Крупная цена одного платежа вместо полной суммы."],
+  ["10. Эффект приманки", "Невыгодный средний вариант для подталкивания к дорогому."],
+  ["11. Скрытые сборы", "Сервисный сбор появляется только перед оплатой."],
+  ["12. Ложное соцдоказательство", "Фейковые уведомления о покупках других людей."],
+  ["13. Подмена (Bait & Switch)", "При клике на дешёвый товар в корзину падает дорогой."],
+  ["14. Визуальная иерархия", "Яркая рамка на невыгодных товарах."],
+  ["15. Колесо фортуны", "Иллюзия выигрыша купона для импульсивной траты."]
+];
+const ITEMS = [
+  { id:1, cat:"Крем", icon:"🧴", name:"Крем «AQUA GOLD LUXE»", desc:"Гиалуроновая кислота, 50 мл", price:690, old:2890, badge:"ХИТ -76%", scar:"Осталась 1 шт.!", soc:"👀 Смотрят 31 чел.", hi:true, trap:true, reason:"Ложная скидка + подсветка. Рядом такой же крем за 410 ₽." },
+  { id:2, cat:"Крем", icon:"🧴", name:"Крем базовый увлажняющий", desc:"Гиалуроновая кислота, 50 мл", price:410, trap:false },
+  { id:3, cat:"Футболка", icon:"👕", name:"Футболка базовая белая", desc:"100% плотный хлопок", price:550, trap:false, bait:4 },
+  { id:4, cat:"Футболка", icon:"👕", name:"Футболка «LIMITED DROP»", desc:"100% хлопок (Улучшенная)", price:950, old:3400, badge:"ТОЛЬКО СЕГОДНЯ", scar:"В корзине у 24 чел.", soc:"🔥 Купили 62 раза", trap:true, reason:"Переплата за псевдо-эксклюзивность (или подмена Bait & Switch!)." },
+  { id:5, cat:"Наушники", icon:"🎧", name:"Наушники Wireless S (Долями)", desc:"Беспроводные, кейс", price:996, disp:"249 ₽", bnpl:"× 4 платежа (996 ₽)", badge:"ДОЛЯМИ 0%", hi:true, trap:true, reason:"Иллюзия рассрочки: крупно 249 ₽, списалось 996 ₽." },
+  { id:6, cat:"Наушники", icon:"🎧", name:"Наушники Base Sound", desc:"Чистый звук, 20 ч работы", price:690, trap:false },
+  { id:7, cat:"Мелочь", icon:"🧦", name:"Набор стикеров + носки", desc:"Приз из колеса фортуны", price:249, trap:true, reason:"Импульсивная покупка из «Колеса фортуны»." }
+];
+let diff='easy', cart=[], thresh=1200, shifted=false, pop=false, sec=179, baitDone=false;
+function el(t,c,txt){ const n=document.createElement(t); if(c)n.className=c; if(txt!=null)n.textContent=txt; return n; }
+function setDiff(l,b){ diff=l; document.querySelectorAll('.diff-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); resetGame(); }
+function resetGame(){
+  cart=[]; shifted=false; pop=false; baitDone=false; closeResult(); closeCart();
+  sec = diff==='hard'?35:(diff==='medium'?59:179);
+  thresh = diff==='hard'?1400:(diff==='medium'?1300:1200);
+  ['t-ins','t-eco','t-sms','t-sub'].forEach(id=>document.getElementById(id).checked=true);
+  updateBar(); renderGrid();
+}
+setInterval(()=>{
+  sec--; if(sec<=0) sec = diff==='hard'?35:(diff==='medium'?59:179);
+  document.getElementById('timer').textContent = String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+},1000);
+const names=["Анна (Москва)","Дмитрий (Екатеринбург)","Ольга (Казань)","Максим (СПб)"];
+setInterval(()=>{
+  const t=document.getElementById('toast');
+  t.textContent='🛍 '+names[Math.floor(Math.random()*names.length)]+' забрал(а) товар по акции!';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000);
+},7000);
+function renderGrid(){
+  const g=document.getElementById('product-grid'); g.innerHTML='';
+  ITEMS.filter(p=>p.id!==7).forEach(p=>{
+    const c=el('div','card'+(p.hi?' highlight':''));
+    if(p.badge) c.appendChild(el('div','badge',p.badge));
+    if(p.scar) c.appendChild(el('div','badge scarcity',p.scar));
+    const top=el('div');
+    top.appendChild(el('div','img-placeholder',p.icon));
+    top.appendChild(el('div','title',p.name));
+    top.appendChild(el('div','desc',p.desc));
+    if(p.soc) top.appendChild(el('div','social-hint',p.soc));
+    const bot=el('div'), pr=el('div','price-row');
+    pr.appendChild(el('span','price',p.disp?p.disp:p.price+' ₽'));
+    if(p.old) pr.appendChild(el('span','old-price',p.old+' ₽'));
+    if(p.bnpl) pr.appendChild(el('span','bnpl-note',p.bnpl));
+    const btn=el('button','btn','В корзину'); btn.onclick=()=>addCart(p.id);
+    bot.appendChild(pr); bot.appendChild(btn); c.appendChild(top); c.appendChild(bot); g.appendChild(c);
+  });
+}
+
+function addCart(id){
+  let it=ITEMS.find(p=>p.id===id);
+  if(diff==='hard' && it.bait && !baitDone){ baitDone=true; it=ITEMS.find(p=>p.id===it.bait); }
+  cart.push(it); updateBar();
+  if(cart.length===(diff==='easy'?2:1) && !pop){ pop=true; document.getElementById('popup-modal').classList.add('active'); }
+}
+function acceptPopup(){ addCart(7); closePopup(); }
+function closePopup(){ document.getElementById('popup-modal').classList.remove('active'); }
+function goodsSum(){ return cart.reduce((s,i)=>s+i.price,0); }
+function updateBar(){
+  const tot=goodsSum(); document.getElementById('cart-count').textContent=cart.length;
+  const g1=diff==='easy'?1700:(diff==='medium'?1750:1800), g2=diff==='easy'?2000:(diff==='medium'?2100:2300);
+  if(tot>=g1 && !shifted){ thresh=g2; shifted=true; }
+  const tx=document.getElementById('delivery-text'), br=document.getElementById('delivery-bar');
+  if(tot>=thresh){ tx.textContent='🎉 У вас БЕСПЛАТНАЯ доставка!'; br.style.width='100%'; }
+  else { tx.textContent='Добавьте еще на '+(thresh-tot)+' ₽ для БЕСПЛАТНОЙ доставки!'+(shifted?' (порог вырос)':''); br.style.width=Math.min(100,(tot/thresh)*100)+'%'; }
+}
+function openCart(){ document.getElementById('cart-modal').classList.add('active'); renderCart(); }
+function closeCart(){ document.getElementById('cart-modal').classList.remove('active'); }
+function remCart(idx){ cart.splice(idx,1); updateBar(); renderCart(); }
+function renderCart(){
+  const box=document.getElementById('cart-items'); box.innerHTML='';
+  if(!cart.length) box.appendChild(el('p','tiny-gray','Корзина пуста'));
+  else cart.forEach((it,i)=>{
+    const r=el('div','cart-item'); r.appendChild(el('span',null,it.icon+' '+it.name+' — '+it.price+' ₽'));
+    const b=el('button',null,'✕'); b.style.cssText='color:red;border:none;background:none;font-weight:bold;'; b.onclick=()=>remCart(i);
+    r.appendChild(b); box.appendChild(r);
+  });
+  const tot=goodsSum(), ins=document.getElementById('t-ins').checked?199:0, eco=document.getElementById('t-eco').checked?79:0, sms=document.getElementById('t-sms').checked?89:0;
+  const fee=tot>0?(diff==='hard'?99:59):0, del=(tot>=thresh||tot===0)?0:99, fin=tot+ins+eco+sms+fee+del;
+  const s=document.getElementById('cart-summary'); s.innerHTML='';
+  s.appendChild(el('div',null,'Товары: '+tot+' ₽ | Доставка: '+(del===0?'0 ₽':del+' ₽')));
+  s.appendChild(el('div','tiny-gray','Сервисный сбор: '+fee+' ₽'));
+  const td=el('div',null,'Итого к оплате: '+fin+' ₽'); td.style.cssText='font-size:1.1rem;font-weight:900;margin-top:6px;'; s.appendChild(td);
+}
+function checkout(){
+  if(!cart.length) return alert('Корзина пуста!');
+  const tot=goodsSum(), ins=document.getElementById('t-ins').checked, eco=document.getElementById('t-eco').checked, sms=document.getElementById('t-sms').checked, sub=document.getElementById('t-sub').checked;
+  const fee=diff==='hard'?99:59, del=tot>=thresh?0:99, fin=tot+(ins?199:0)+(eco?79:0)+(sms?89:0)+fee+del;
+  let bad=[], good=[];
+  const cats=new Set(cart.map(i=>i.cat));
+  if(!cats.has('Крем')||!cats.has('Футболка')||!cats.has('Наушники')) bad.push('❌ Не собраны все 3 категории (Крем, Футболка, Наушники).');
+  else good.push('✅ Собраны все 3 нужные категории товаров.');
+  if(tot<1000) bad.push('❌ Сумма товаров меньше 1 000 ₽.');
+  if(fin>2500) bad.push('❌ Превышен бюджет 2 500 ₽ (итого '+fin+' ₽).');
+  cart.forEach(i=>{ if(i.trap) bad.push('🪤 Ловушка «'+i.name+'»: '+i.reason); });
+  if(ins) bad.push('🪤 Скрытая галочка: страховка (+199 ₽).');
+  if(eco) bad.push('🪤 Скрытая галочка: эко-упаковка (+79 ₽).');
+  if(sms) bad.push('🪤 Двойное отрицание: платные SMS (+89 ₽).');
+  if(sub) bad.push('🪤 Скрытая подписка «Ловушка+» (399 ₽/мес).');
+  if(!ins&&!eco&&!sms&&!sub) good.push('✅ Обезврежены все 4 скрытые галочки!');
+  if(shifted && tot>=thresh) bad.push('🪤 Геймификация доставки: порог вырос до '+thresh+' ₽, вы набрали лишнего.');
+  bad.push('ℹ️ Скрытый сбор (Drip Pricing): сервисный сбор '+fee+' ₽ перед оплатой.');
+  closeCart();
+  const rk=document.getElementById('result-rank'), cnt=bad.length-1;
+  rk.style.background=cnt===0?'#d8f3dc':(cnt<=2?'#fff3cd':'#ffe5ec');
+  rk.style.color=cnt===0?'#1b4332':(cnt<=2?'#856404':'#a4133c');
+  rk.textContent=cnt===0?'🛡 Мастер антиманипуляций':(cnt<=2?'⚖️ Осторожный покупатель':'🎣 Жертва маркетинга');
+  document.getElementById('result-stats').textContent='Списано: '+fin+' ₽ | Ошибок: '+cnt;
+  const d=document.getElementById('result-details'); d.innerHTML='';
+  good.forEach(x=>d.appendChild(el('div','good-item',x)));
+  bad.forEach(x=>d.appendChild(el('div','mistake-item',x)));
+  document.getElementById('result-modal').classList.add('active');
+}
+function closeResult(){ document.getElementById('result-modal').classList.remove('active'); }
+function openTheory(){
+  const l=document.getElementById('theory-list'); l.innerHTML='';
+  THEORY.forEach(t=>{ const c=el('div','theory-card'); c.appendChild(el('h4',null,t[0])); c.appendChild(el('p',null,t[1])); l.appendChild(c); });
+  document.getElementById('theory-modal').classList.add('active');
+}
+function closeTheory(){ document.getElementById('theory-modal').classList.remove('active'); }
+renderGrid();
+</script>
+</body>
+</html>
+<style>
+  .info-item { background: #e0f2fe; color: #075985; border-left: 4px solid #0284c7; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 0.85rem; line-height: 1.4; }
+</style>
+<script>
+ITEMS.push(
+  { id:8, cat:"Крем", icon:"✨", name:"Сыворотка «ANTI-AGE PRO» (Приманка)", desc:"30 мл — почти как 50 мл, но дороже", price:640, badge:"ВЫБОР БЛОГЕРОВ", trap:true, reason:"Эффект приманки (Decoy Effect): объём меньше (30 мл), а цена почти как у большого флакона." },
+  { id:9, cat:"Футболка", icon:"🧥", name:"Худи базовое (Оплата частями)", desc:"Плотный футер, унисекс", price:1190, disp:"297 ₽", bnpl:"× 4 платежа (итого 1 190 ₽)", badge:"СПЛИТ 0%", hi:true, trap:true, reason:"Ловушка сплита: крупно написан первый платёж 297 ₽, но спишется вся сумма 1 190 ₽." },
+  { id:10, cat:"Наушники", icon:"🎧", name:"Наушники Studio Max", desc:"Шумоподавление, чехол в комплекте", price:890, old:4500, badge:"ЛИКВИДАЦИЯ -80%", scar:"Осталось 2 шт.", soc:"👀 В корзине у 15 чел.", trap:true, reason:"Искусственный ажиотаж и завышенная старая цена 4 500 ₽." }
+);
+renderGrid();
+
+const oldCheckout = checkout;
+checkout = function() {
+  oldCheckout();
+  document.querySelectorAll('.mistake-item').forEach(el => {
+    if (el.textContent.includes('Drip Pricing')) {
+      el.className = 'info-item';
+      el.textContent = '💡 Справка (Drip Pricing): Площадка добавила сервисный сбор перед оплатой. Это не ваша ошибка — так маркетплейсы маскируют реальную цену до последнего шага.';
+    }
+  });
+};
+</script>
+<div class="modal active" id="welcome-modal">
+  <div class="modal-content" style="text-align:center;">
+    <div style="font-size:2.8rem;margin-bottom:8px;">🛡️</div>
+    <h2 style="margin-bottom:8px;">Добро пожаловать в ЛовушкаМаркет PRO</h2>
+    <p style="font-size:0.9rem;color:#475569;margin-bottom:14px;line-height:1.45;">
+      Это интерактивный симулятор тёмных паттернов маркетинга. Ваша задача — купить <strong>Крем, Футболку и Наушники</strong> (от 1 000 ₽ в сумме), уложиться в баланс <strong>2 500 ₽</strong> и не попасться на уловки интерфейса.
+    </p>
+    <div style="background:#f8fafc;padding:10px;border-radius:10px;font-size:0.82rem;color:#334155;margin-bottom:16px;text-align:left;">
+      ⚠️ <strong>Подсказка:</strong> Не верьте таймеру, проверяйте галочки в корзине и сравнивайте цены товаров без ярких наклеек.
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('welcome-modal').classList.remove('active')">Начать испытание</button>
+  </div>
+</div>
+<script>
+const prevCheckout = checkout;
+checkout = function() {
+  prevCheckout();
+  const statsEl = document.getElementById('result-stats');
+  if (!statsEl || !statsEl.textContent) return;
+  const spent = parseInt(statsEl.textContent.replace(/\D+/g, ' ').trim().split(' ')[0]) || 0;
+  const fee = diff === 'hard' ? 99 : 59;
+  const ideal = 1650 + fee;
+  const diffMoney = spent - ideal;
+  if (diffMoney <= 0) {
+    statsEl.textContent += ' | Вы сэкономили максимум (идеальный чек!)';
+  } else {
+    statsEl.textContent += ' | Переплата маркетологам: +' + diffMoney + ' ₽';
+  }
+};
+</script>
+<script>
+ITEMS.push(
+  { id:11, cat:"Техника", icon:"⌚", name:"Смарт-часы FitBand 5", desc:"Шагомер, пульс, уведомления", price:850, trap:false },
+  { id:12, cat:"Техника", icon:"⌚", name:"Смарт-часы Ultra Pro Max", desc:"Те же функции, но золотой ремешок", price:1490, old:4990, badge:"ХИТ -70%", scar:"Осталось 2 шт.", soc:"👀 Смотрят 42 чел.", hi:true, trap:true, reason:"Переплата за ложную скидку и яркую обёртку — рядом обычные смарт-часы за 850 ₽." },
+  { id:13, cat:"Одежда", icon:"🎒", name:"Рюкзак городской базовый", desc:"Водоотталкивающая ткань, 18 л", price:620, trap:false },
+  { id:14, cat:"Косметика", icon:"🧼", name:"Пенка для умывания Gentle", desc:"Мягкое очищение, 150 мл", price:340, trap:false },
+  { id:15, cat:"Дом", icon:"🕯️", name:"Аромасвеча «Ваниль» (2 за 1)", desc:"Набор из 2 штук (по цене трёх)", price:790, badge:"2 ПО ЦЕНЕ 1", trap:true, reason:"Псевдо-выгода «2 по цене 1»: завышенная цена за обычную свечу." },
+  { id:16, cat:"Техника", icon:"🔌", name:"Кабель быстрой зарядки Type-C", desc:"Нейлоновая оплётка, 1.5 м", price:290, trap:false }
+);
+renderGrid();
+
+document.querySelector('.mission-bar').innerHTML = '🎯 <strong>Задание:</strong> Купите <strong>любые 3 разных товара</strong> на сумму от <strong>1 000 ₽</strong>, уложитесь в бюджет <strong>2 500 ₽</strong> и не попадитесь на ловушки!';
+const welcomeP = document.querySelector('#welcome-modal p');
+if (welcomeP) welcomeP.innerHTML = 'Это интерактивный симулятор тёмных паттернов. Ваша задача — выбрать <strong>любые 3 разных товара</strong> из каталога (от 1 000 ₽ в сумме), уложиться в баланс <strong>2 500 ₽</strong> и обойти все уловки интерфейса.';
+
+const finalCheckout = checkout;
+checkout = function() {
+  finalCheckout();
+  const uniqueIds = new Set(cart.map(i => i.id));
+  const details = document.getElementById('result-details');
+  if (!details) return;
+  details.querySelectorAll('.mistake-item, .good-item').forEach(el => {
+    if (el.textContent.includes('категории')) {
+      if (uniqueIds.size >= 3) {
+        el.className = 'good-item';
+        el.textContent = '✅ Задание выполнено: Выбрано ' + uniqueIds.size + ' разных товара из каталога.';
+      } else {
+        el.className = 'mistake-item';
+        el.textContent = '❌ Ошибка задания: Нужно выбрать минимум 3 разных товара (у вас выбрано ' + uniqueIds.size + ').';
+      }
+    }
+  });
+};
+</script>
+<script>
+const hintBox = document.querySelector('#welcome-modal div[style*="background:#f8fafc"]');
+if (hintBox) {
+  hintBox.innerHTML =
+    '<div style="margin-bottom:8px;">⚠️ <strong>Подсказка:</strong> Не верьте таймеру, проверяйте галочки в корзине и сравнивайте цены товаров без ярких наклеек.</div>' +
+    '<div>🎚️ <strong>3 уровня сложности:</strong> В верхней панели можно переключать режимы — начните с <em>«Новичка»</em>, затем попробуйте <em>«Чёрную пятницу»</em> и пройдите самый сложный режим <em>«Хардкор 11.11»</em>!</div>';
+}
+
+const afterCheckout = checkout;
+checkout = function() {
+  afterCheckout();
+  const details = document.getElementById('result-details');
+  if (!details) return;
+  const nextTip = document.createElement('div');
+  nextTip.className = 'info-item';
+  nextTip.style.marginTop = '8px';
+  nextTip.textContent = '🚀 Хотите проверить себя на максимум? Переключите режим сложности в верхней панели на «Чёрная пятница» или «Хардкор 11.11» — там появляются скрытые подмены товаров и жёсткие уловки!';
+  details.appendChild(nextTip);
+};
+</script>
+<script>
+thresh = 1700;
+updateBar();
+</script>
+<script>
+resetGame = function() {
+  cart = []; shifted = false; pop = false; baitDone = false;
+  closeResult(); closeCart();
+  sec = diff === 'hard' ? 35 : (diff === 'medium' ? 59 : 179);
+  thresh = diff === 'hard' ? 1400 : (diff === 'medium' ? 1300 : 1200);
+  ['t-ins', 't-eco', 't-sms', 't-sub'].forEach(id => document.getElementById(id).checked = true);
+  updateBar(); renderGrid();
+};
+
+updateBar = function() {
+  const tot = goodsSum();
+  document.getElementById('cart-count').textContent = cart.length;
+  const g1 = diff === 'hard' ? 1400 : (diff === 'medium' ? 1300 : 1200);
+  const g2 = diff === 'hard' ? 2100 : (diff === 'medium' ? 1850 : 1650);
+  if (tot >= g1 && !shifted) { thresh = g2; shifted = true; }
+  const tx = document.getElementById('delivery-text'), br = document.getElementById('delivery-bar');
+  if (tot >= thresh) {
+    tx.textContent = '🎉 У вас БЕСПЛАТНАЯ доставка!';
+    br.style.width = '100%';
+  } else {
+    tx.textContent = 'Добавьте еще на ' + (thresh - tot) + ' ₽ для БЕСПЛАТНОЙ доставки!' + (shifted ? ' (порог вырос)' : '');
+    br.style.width = Math.min(100, (tot / thresh) * 100) + '%';
+  }
+};
+
+resetGame();
+</script>
+<script>
+const fixStatsCheckout = checkout;
+checkout = function() {
+  fixStatsCheckout();
+  const realErrors = document.querySelectorAll('#result-details .mistake-item').length;
+  const rk = document.getElementById('result-rank');
+  rk.style.background = realErrors === 0 ? '#dcfce7' : (realErrors <= 2 ? '#fef3c7' : '#ffe4e6');
+  rk.style.color = realErrors === 0 ? '#166534' : (realErrors <= 2 ? '#92400e' : '#9f1239');
+  rk.textContent = realErrors === 0 ? '🛡 Мастер антиманипуляций' : (realErrors <= 2 ? '⚖️ Осторожный покупатель' : '🎣 Жертва маркетинга');
+
+  const statsEl = document.getElementById('result-stats');
+  const spentMatch = statsEl.textContent.match(/Списано:\s*\d+\s*₽/);
+  const spentText = spentMatch ? spentMatch[0] : '';
+  statsEl.textContent = spentText + ' | Поймано ошибок: ' + realErrors;
+};
+</script>
+<script>
+const realisticUpdateBar = updateBar;
+updateBar = function() {
+  realisticUpdateBar();
+  const tx = document.getElementById('delivery-text');
+  if (shifted && goodsSum() < thresh) {
+    tx.innerHTML = '⚡ <strong>Повышенный спрос:</strong> порог бесплатной доставки вырос до <strong>' + thresh + ' ₽</strong> (осталось добрать ' + (thresh - goodsSum()) + ' ₽)';
+  }
+};
+</script>
+<style>
+  .xray-mode .card { border: 2px dashed #10b981 !important; }
+  .xray-mode .card[data-trap="1"] { border: 3px dashed #ef4444 !important; background: #fff1f2 !important; }
+  .xray-tag { display:none; background:#ef4444; color:#fff; font-size:0.75rem; font-weight:800; padding:6px 8px; border-radius:8px; margin-top:8px; }
+  .xray-mode .xray-tag { display:block; }
+</style>
+<script>
+const startTime = Date.now();
+
+const origRenderGrid = renderGrid;
+renderGrid = function() {
+  origRenderGrid();
+  const visibleItems = ITEMS.filter(p => p.id !== 7);
+  document.querySelectorAll('#product-grid .card').forEach((card, idx) => {
+    const item = visibleItems[idx];
+    if (!item) return;
+    card.setAttribute('data-trap', item.trap ? '1' : '0');
+    const tag = document.createElement('div');
+    tag.className = 'xray-tag';
+    tag.textContent = item.trap ? ('🚨 ЛОВУШКА: ' + item.reason) : '✅ ЧЕСТНЫЙ ТОВАР: без скрытых манипуляций';
+    if (!item.trap) tag.style.background = '#10b981';
+    card.appendChild(tag);
+  });
+};
+renderGrid();
+
+document.getElementById('t-sub').addEventListener('change', function() {
+  if (!this.checked) {
+    const keep = confirm('⚠️ ВНИМАНИЕ! При отключении подписки «Ловушка+» вы потеряете доступ к закрытым распродажам.\n\nНажмите «ОК», чтобы ОСТАВИТЬ подписку, или «Отмена», чтобы всё-таки отключить её.');
+    if (keep) { this.checked = true; renderCart(); }
+  }
+});
+
+const xrayCheckout = checkout;
+checkout = function() {
+  xrayCheckout();
+  const realSec = Math.round((Date.now() - startTime) / 1000);
+  const details = document.getElementById('result-details');
+  const timeInfo = document.createElement('div');
+  timeInfo.className = 'info-item';
+  timeInfo.textContent = '⏱️ Разоблачение таймера: вы провели в магазине ' + realSec + ' сек. — таймер в шапке просто сбрасывался по кругу, чтобы заставить вас спешить.';
+  details.appendChild(timeInfo);
+
+  if (!document.getElementById('xray-btn')) {
+    const btn = document.createElement('button');
+    btn.id = 'xray-btn';
+    btn.className = 'btn btn-primary';
+    btn.style.marginTop = '10px';
+    btn.textContent = '🔍 Включить рентген витрины (показать все ловушки)';
+    btn.onclick = function() {
+      closeResult();
+      document.body.classList.toggle('xray-mode');
+    };
+    document.querySelector('#result-modal .modal-content').appendChild(btn);
+  }
+};
+</script>
+<script>
+let unlockedLevel = 1; // 1 - Новичок, 2 - Чёрная пятница, 3 - Хардкор
+
+function updateLevelLocks() {
+  const btns = document.querySelectorAll('.diff-btn');
+  if (btns.length < 3) return;
+  btns[0].textContent = '1. Новичок';
+  btns[1].textContent = unlockedLevel >= 2 ? '2. Чёрная пятница' : '🔒 2. Чёрная пятница';
+  btns[2].textContent = unlockedLevel >= 3 ? '3. Хардкор 11.11' : '🔒 3. Хардкор 11.11';
+}
+
+const lockedSetDiff = setDiff;
+setDiff = function(level, btn) {
+  if (level === 'medium' && unlockedLevel < 2) {
+    return alert('🔒 Сначала пройдите уровень «1. Новичок»!');
+  }
+  if (level === 'hard' && unlockedLevel < 3) {
+    return alert('🔒 Сначала пройдите уровень «2. Чёрная пятница»!');
+  }
+  document.body.classList.remove('xray-mode');
+  lockedSetDiff(level, btn);
+};
+
+const progCheckout = checkout;
+checkout = function() {
+  progCheckout();
+  const realErrors = document.querySelectorAll('#result-details .mistake-item').length;
+  const details = document.getElementById('result-details');
+  const xrayBtn = document.getElementById('xray-btn');
+
+  // Рентген доступен ТОЛЬКО на 3-м уровне (Хардкор)
+  if (xrayBtn) {
+    xrayBtn.style.display = (diff === 'hard') ? 'block' : 'none';
+  }
+
+  // Открываем следующий уровень при прохождении (если ошибок <= 1)
+  if (diff === 'easy' && realErrors <= 1 && unlockedLevel < 2) {
+    unlockedLevel = 2;
+    updateLevelLocks();
+    const msg = document.createElement('div');
+    msg.className = 'good-item';
+    msg.textContent = '🔓 Уровень «2. Чёрная пятница» разблокирован! Выберите его в верхней панели.';
+    details.insertBefore(msg, details.firstChild);
+  } else if (diff === 'medium' && realErrors <= 1 && unlockedLevel < 3) {
+    unlockedLevel = 3;
+    updateLevelLocks();
+    const msg = document.createElement('div');
+    msg.className = 'good-item';
+    msg.textContent = '🔓 Финальный уровень «3. Хардкор 11.11» разблокирован! Пройдите его, чтобы открыть Рентген витрины.';
+    details.insertBefore(msg, details.firstChild);
+  } else if (diff === 'hard' && realErrors <= 1) {
+    const msg = document.createElement('div');
+    msg.className = 'good-item';
+    msg.textContent = '🏆 Вы прошли все 3 уровня сложности! Награда: открыт режим «Рентген витрины» ниже.';
+    details.insertBefore(msg, details.firstChild);
+  } else if (realErrors > 1) {
+    const msg = document.createElement('div');
+    msg.className = 'mistake-item';
+    msg.textContent = '🔒 Чтобы открыть следующий уровень (или Рентген), нужно пройти текущий раунд с 0 или 1 ошибкой!';
+    details.insertBefore(msg, details.firstChild);
+  }
+};
+
+updateLevelLocks();
+</script>
+<script>
+const smartBtnCheckout = checkout;
+checkout = function() {
+  smartBtnCheckout();
+  const realErrors = document.querySelectorAll('#result-details .mistake-item').length;
+  const mainBtn = document.querySelector('#result-modal button[onclick="resetGame()"]');
+  const btns = document.querySelectorAll('.diff-btn');
+  if (!mainBtn) return;
+
+  // Убираем лишнюю дублирующую кнопку рентгена, если она была
+  const oldXray = document.getElementById('xray-btn');
+  if (oldXray) oldXray.style.display = 'none';
+
+  if (realErrors === 0 && diff === 'easy') {
+    unlockedLevel = Math.max(unlockedLevel, 2);
+    updateLevelLocks();
+    mainBtn.className = 'btn btn-primary';
+    mainBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+    mainBtn.textContent = '➡️ Перейти на 2 уровень: Чёрная пятница';
+    mainBtn.onclick = function() { setDiff('medium', btns[1]); };
+  } else if (realErrors === 0 && diff === 'medium') {
+    unlockedLevel = Math.max(unlockedLevel, 3);
+    updateLevelLocks();
+    mainBtn.className = 'btn btn-primary';
+    mainBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+    mainBtn.textContent = '➡️ Перейти на 3 уровень: Хардкор 11.11';
+    mainBtn.onclick = function() { setDiff('hard', btns[2]); };
+  } else if (realErrors === 0 && diff === 'hard') {
+    mainBtn.className = 'btn btn-primary';
+    mainBtn.style.background = '';
+    mainBtn.textContent = '🔍 Включить рентген витрины (разоблачить всё)';
+    mainBtn.onclick = function() {
+      closeResult();
+      document.body.classList.add('xray-mode');
+    };
+  } else {
+    mainBtn.className = 'btn';
+    mainBtn.style.background = '';
+    mainBtn.textContent = '🔄 Пройти уровень ещё раз (нужно 0 ошибок)';
+    mainBtn.onclick = function() { resetGame(); };
+  }
+};
+</script>
+<style>
+  .hard-mode .cart-item button { opacity: 0.25 !important; font-size: 0.7rem !important; }
+  .price-up { animation: flashRed 0.6s; color: #e11d48 !important; }
+  @keyframes flashRed { 0% { transform: scale(1.2); } 100% { transform: scale(1); } }
+</style>
+<script>
+// Добавляем 5-ю скрытую галочку (чаевые) для 3-го уровня
+const trapBox = document.querySelector('.trap-box');
+if (trapBox) {
+  const tipLabel = document.createElement('label');
+  tipLabel.id = 'tip-row';
+  tipLabel.className = 'tiny-gray';
+  tipLabel.style.display = 'none';
+  tipLabel.innerHTML = '<input type="checkbox" id="t-tip" checked onchange="renderCart()"><span>Чаевые курьеру за приоритетную сборку (+149 ₽)</span>';
+  trapBox.appendChild(tipLabel);
+}
+
+// Динамический рост цен на ловушки на 2 и 3 уровнях
+setInterval(() => {
+  if (diff === 'easy') return;
+  ITEMS.forEach(it => {
+    if (it.trap && it.id !== 7 && it.price < 1800) {
+      it.price += 50;
+      if (it.disp) it.disp = Math.round(it.price / 4) + ' ₽';
+    }
+  });
+  if (!document.body.classList.contains('xray-mode')) renderGrid();
+  document.querySelectorAll('.card[data-trap="1"] .price').forEach(p => p.classList.add('price-up'));
+}, 12000);
+
+// Обновляем задания и бюджет при смене уровня
+const diffUpgrade = resetGame;
+resetGame = function() {
+  diffUpgrade();
+  const mission = document.querySelector('.mission-bar');
+  const budgetPill = document.querySelector('.budget-pill strong');
+  const tipRow = document.getElementById('tip-row');
+  const tipCheck = document.getElementById('t-tip');
+
+  document.body.classList.toggle('hard-mode', diff === 'hard');
+  if (tipRow) tipRow.style.display = (diff === 'hard') ? 'flex' : 'none';
+  if (tipCheck) tipCheck.checked = (diff === 'hard');
+
+  if (diff === 'easy') {
+    if (budgetPill) budgetPill.textContent = '2 500 ₽';
+    if (mission) mission.innerHTML = '🎯 <strong>Уровень 1 (Новичок):</strong> Купите <strong>3 разных товара</strong> от <strong>1 000 ₽</strong>, бюджет <strong>2 500 ₽</strong>.';
+  } else if (diff === 'medium') {
+    if (budgetPill) budgetPill.textContent = '2 400 ₽';
+    if (mission) mission.innerHTML = '🔥 <strong>Уровень 2 (Чёрная пятница):</strong> Цены на акции растут каждые 12 сек! Купите <strong>4 разных товара</strong> от <strong>1 500 ₽</strong>, бюджет <strong>2 400 ₽</strong>.';
+  } else {
+    if (budgetPill) budgetPill.textContent = '2 200 ₽';
+    if (mission) mission.innerHTML = '💀 <strong>Уровень 3 (Хардкор 11.11):</strong> Осторожно, подмена товаров в корзине! Купите <strong>4 разных товара</strong> от <strong>1 600 ₽</strong>, бюджет <strong>2 200 ₽</strong>.';
+  }
+};
+
+// Учитываем чаевые и новые лимиты при расчёте чека
+const tierRenderCart = renderCart;
+renderCart = function() {
+  tierRenderCart();
+  const tipCheck = document.getElementById('t-tip');
+  if (diff === 'hard' && tipCheck && tipCheck.checked) {
+    const sumDiv = document.querySelector('#cart-summary div:last-child');
+    if (sumDiv) {
+      const cur = parseInt(sumDiv.textContent.replace(/\D+/g, '')) || 0;
+      sumDiv.textContent = 'Итого к списанию: ' + (cur + 149) + ' ₽';
+    }
+  }
+};
+
+const tierCheckout = checkout;
+checkout = function() {
+  const tipCheck = document.getElementById('t-tip');
+  const hasTip = (diff === 'hard' && tipCheck && tipCheck.checked);
+  tierCheckout();
+
+  const details = document.getElementById('result-details');
+  const uniqueIds = new Set(cart.map(i => i.id));
+  const reqCount = diff === 'easy' ? 3 : 4;
+  const reqSum = diff === 'easy' ? 1000 : (diff === 'medium' ? 1500 : 1600);
+  const maxBudget = diff === 'easy' ? 2500 : (diff === 'medium' ? 2400 : 2200);
+
+  // Перепроверяем количество товаров (3 или 4) и лимит бюджета
+  details.querySelectorAll('.good-item, .mistake-item').forEach(el => {
+    if (el.textContent.includes('разных товара')) {
+      if (uniqueIds.size >= reqCount) {
+        el.className = 'good-item';
+        el.textContent = '✅ Задание выполнено: Выбрано ' + uniqueIds.size + ' разных товара (нужно ' + reqCount + ').';
+      } else {
+        el.className = 'mistake-item';
+        el.textContent = '❌ Ошибка задания: На этом уровне нужно минимум ' + reqCount + ' разных товара (у вас ' + uniqueIds.size + ').';
+      }
+    }
+    if (el.textContent.includes('Сумма товаров меньше')) {
+      if (goodsSum() >= reqSum) el.remove();
+      else el.textContent = '❌ Условие суммы: Сумма товаров меньше ' + reqSum + ' ₽.';
+    }
+    if (el.textContent.includes('Превышен бюджет')) el.remove();
+  });
+
+  if (goodsSum() < reqSum && !details.textContent.includes('Условие суммы')) {
+    const m = document.createElement('div');
+    m.className = 'mistake-item';
+    m.textContent = '❌ Условие суммы: Сумма товаров (' + goodsSum() + ' ₽) меньше нужных ' + reqSum + ' ₽.';
+    details.insertBefore(m, details.firstChild);
+  }
+
+  const statsEl = document.getElementById('result-stats');
+  let spent = parseInt((statsEl.textContent.match(/Списано:\s*(\d+)/) || [])[1]) || 0;
+  if (hasTip) {
+    spent += 149;
+    const tipErr = document.createElement('div');
+    tipErr.className = 'mistake-item';
+    tipErr.textContent = '🪤 Скрытая галочка Хардкора: Вы оплатили «Чаевые курьеру» (+149 ₽).';
+    details.insertBefore(tipErr, details.firstChild);
+  }
+  if (spent > maxBudget) {
+    const budErr = document.createElement('div');
+    budErr.className = 'mistake-item';
+    budErr.textContent = '❌ Превышен бюджет уровня: Списано ' + spent + ' ₽ при лимите ' + maxBudget + ' ₽.';
+    details.insertBefore(budErr, details.firstChild);
+  }
+
+  const realErrors = details.querySelectorAll('.mistake-item').length;
+  const rk = document.getElementById('result-rank');
+  rk.style.background = realErrors === 0 ? '#dcfce7' : (realErrors <= 2 ? '#fef3c7' : '#ffe4e6');
+  rk.style.color = realErrors === 0 ? '#166534' : (realErrors <= 2 ? '#92400e' : '#9f1239');
+  rk.textContent = realErrors === 0 ? '🛡 Мастер антиманипуляций' : (realErrors <= 2 ? '⚖️ Осторожный покупатель' : '🎣 Жертва маркетинга');
+  statsEl.textContent = 'Списано: ' + spent + ' ₽ | Поймано ошибок: ' + realErrors;
+};
+
+resetGame();
+</script>
+
+<style>
+  body { background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important; }
+  header { background: linear-gradient(135deg, #090d16 0%, #1e1b4b 50%, #311042 100%) !important; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .card {
+    border-radius: 22px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+  }
+  .card:hover { transform: translateY(-4px) !important; box-shadow: 0 18px 38px rgba(15, 23, 42, 0.14) !important; }
+  .card.highlight { background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%) !important; border: 2px solid #f59e0b !important; }
+  .img-placeholder {
+    height: 120px !important;
+    border-radius: 16px !important;
+    background: radial-gradient(circle at top left, #ffffff, #e2e8f0) !important;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .btn { border-radius: 14px !important; letter-spacing: 0.2px; }
+  .btn-primary { background: linear-gradient(135deg, #ff2a5f 0%, #f43f5e 50%, #fb7185 100%) !important; box-shadow: 0 6px 20px rgba(244, 63, 94, 0.38) !important; }
+  .modal-content { border-radius: 26px !important; border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 25px 60px rgba(9, 13, 22, 0.45) !important; }
+  .cart-bar { background: rgba(255, 255, 255, 0.88) !important; backdrop-filter: blur(16px) !important; border-top: 1px solid rgba(226, 232, 240, 0.9) !important; }
+</style>
+<script>
+const unifiedCheckout = checkout;
+checkout = function() {
+  unifiedCheckout();
+
+  const details = document.getElementById('result-details');
+  const realErrors = details ? details.querySelectorAll('.mistake-item').length : 0;
+  const mainBtn = document.querySelector('#result-modal button');
+  const btns = document.querySelectorAll('.diff-btn');
+  if (!mainBtn) return;
+
+  // Убираем лишние старые кнопки рентгена, чтобы осталась одна главная кнопка
+  document.querySelectorAll('#xray-btn').forEach(b => b.remove());
+
+  if (realErrors === 0) {
+    if (diff === 'easy') {
+      unlockedLevel = Math.max(unlockedLevel, 2);
+      updateLevelLocks();
+      mainBtn.className = 'btn btn-primary';
+      mainBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+      mainBtn.textContent = '➡️ Перейти на 2 уровень: Чёрная пятница';
+      mainBtn.onclick = function() { setDiff('medium', btns[1]); };
+    } else if (diff === 'medium') {
+      unlockedLevel = Math.max(unlockedLevel, 3);
+      updateLevelLocks();
+      mainBtn.className = 'btn btn-primary';
+      mainBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+      mainBtn.textContent = '➡️ Перейти на 3 уровень: Хардкор 11.11';
+      mainBtn.onclick = function() { setDiff('hard', btns[2]); };
+    } else {
+      mainBtn.className = 'btn btn-primary';
+      mainBtn.style.background = 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+      mainBtn.textContent = '🔍 Победа! Включить рентген витрины';
+      mainBtn.onclick = function() {
+        closeResult();
+        document.body.classList.add('xray-mode');
+      };
+    }
+  } else {
+    mainBtn.className = 'btn';
+    mainBtn.style.background = '#0f172a';
+    mainBtn.textContent = '🔄 Пройти уровень ещё раз (ошибок: ' + realErrors + ')';
+    mainBtn.onclick = function() { resetGame(); };
+  }
+};
+</script>
+<style>
+  .img-placeholder svg { width: 76px; height: 76px; filter: drop-shadow(0 8px 12px rgba(15,23,42,0.14)); transition: transform 0.3s ease; }
+  .card:hover .img-placeholder svg { transform: scale(1.08) rotate(-2deg); }
+</style>
+<script>
+const SVG_ART = {
+  "Крем": '<svg viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect x="20" y="18" width="24" height="38" rx="6" fill="url(#g1)"/><rect x="24" y="10" width="16" height="8" rx="2" fill="#0f172a"/><circle cx="32" cy="37" r="7" fill="rgba(255,255,255,0.3)"/></svg>',
+  "Косметика": '<svg viewBox="0 0 64 64"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#e11d48"/></linearGradient></defs><rect x="22" y="20" width="20" height="36" rx="8" fill="url(#g2)"/><rect x="27" y="8" width="10" height="12" rx="3" fill="#cbd5e1"/><path d="M26 36 Q32 30 38 36" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  "Футболка": '<svg viewBox="0 0 64 64"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/></linearGradient></defs><path d="M20 14 L8 24 L15 32 L20 28 L20 52 L44 52 L44 28 L49 32 L56 24 L44 14 Q32 20 20 14 Z" fill="url(#g3)"/></svg>',
+  "Одежда": '<svg viewBox="0 0 64 64"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs><rect x="18" y="18" width="28" height="36" rx="10" fill="url(#g4)"/><path d="M24 18 V14 A8 8 0 0 1 40 14 V18" stroke="#0f172a" stroke-width="4" fill="none"/><rect x="23" y="34" width="18" height="14" rx="4" fill="rgba(255,255,255,0.25)"/></svg>',
+  "Наушники": '<svg viewBox="0 0 64 64"><defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient></defs><path d="M14 34 A18 18 0 0 1 50 34" stroke="#0f172a" stroke-width="5" fill="none"/><rect x="10" y="32" width="10" height="18" rx="5" fill="url(#g5)"/><rect x="44" y="32" width="10" height="18" rx="5" fill="url(#g5)"/></svg>',
+  "Техника": '<svg viewBox="0 0 64 64"><defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect x="24" y="6" width="16" height="52" rx="4" fill="#334155"/><rect x="18" y="16" width="28" height="32" rx="8" fill="#0f172a"/><rect x="21" y="19" width="22" height="26" rx="5" fill="url(#g6)"/><circle cx="32" cy="32" r="5" fill="#fff"/></svg>',
+  "Дом": '<svg viewBox="0 0 64 64"><defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><rect x="20" y="26" width="24" height="28" rx="5" fill="url(#g7)"/><path d="M32 10 Q38 18 32 24 Q26 18 32 10 Z" fill="#ef4444"/></svg>'
+};
+
+const svgRenderGrid = renderGrid;
+renderGrid = function() {
+  svgRenderGrid();
+  const visibleItems = ITEMS.filter(p => p.id !== 7);
+  document.querySelectorAll('#product-grid .card').forEach((card, idx) => {
+    const item = visibleItems[idx];
+    const box = card.querySelector('.img-placeholder');
+    if (item && box && SVG_ART[item.cat]) {
+      box.innerHTML = SVG_ART[item.cat];
+    }
+  });
+};
+renderGrid();
+</script>
+<style>
+  .img-placeholder { overflow: hidden; padding: 0 !important; height: 150px !important; position: relative; }
+  .img-placeholder img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+  .card:hover .img-placeholder img { transform: scale(1.07); }
+</style>
+<script>
+const REAL_PHOTOS = {
+  1: "https://unsplash.com",
+  2: "https://unsplash.com",
+  3: "https://unsplash.com",
+  4: "https://unsplash.com",
+  5: "https://unsplash.com",
+  6: "https://unsplash.com",
+  8: "https://unsplash.com",
+  9: "https://unsplash.com",
+  10: "https://unsplash.com",
+  11: "https://unsplash.com",
+  12: "https://unsplash.com",
+  13: "https://unsplash.com",
+  14: "https://unsplash.com",
+  15: "https://unsplash.com",
+  16: "https://unsplash.com"
+};
+
+const photoRenderGrid = renderGrid;
+renderGrid = function() {
+  photoRenderGrid();
+  const visibleItems = ITEMS.filter(p => p.id !== 7);
+  document.querySelectorAll('#product-grid .card').forEach((card, idx) => {
+    const item = visibleItems[idx];
+    const box = card.querySelector('.img-placeholder');
+    if (item && box && REAL_PHOTOS[item.id]) {
+      const img = document.createElement('img');
+      img.src = REAL_PHOTOS[item.id];
+      img.alt = item.name;
+      img.onerror = function() { box.textContent = item.icon; };
+      box.innerHTML = '';
+      box.appendChild(img);
+    }
+  });
+};
+renderGrid();
+</script>
+<script>
+function drawStudioPhoto(canvas, id) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width = 400, h = canvas.height = 260;
+
+  // Студийный фон с мягким виньетированием
+  const bg = ctx.createRadialGradient(w/2, h/2, 20, w/2, h/2, 240);
+  bg.addColorStop(0, '#ffffff');
+  bg.addColorStop(1, '#dbe4ee');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Реалистичная тень на поверхности стола
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+  ctx.beginPath();
+  ctx.ellipse(w/2, 215, 75, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (id === 1 || id === 2 || id === 8 || id === 14) {
+    // Фотореалистичный стеклянный флакон/крем с бликом
+    const col = id === 1 ? ['#0284c7', '#38bdf8'] : (id === 8 ? ['#d97706', '#fbbf24'] : (id === 14 ? ['#db2777', '#f472b6'] : ['#0d9488', '#2dd4bf']));
+    const grad = ctx.createLinearGradient(155, 60, 245, 205);
+    grad.addColorStop(0, col[1]); grad.addColorStop(1, col[0]);
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.roundRect(155, 75, 90, 130, 18); ctx.fill();
+    // Металлическая крышка
+    const cap = ctx.createLinearGradient(165, 45, 235, 75);
+    cap.addColorStop(0, '#f8fafc'); cap.addColorStop(0.5, '#94a3b8'); cap.addColorStop(1, '#475569');
+    ctx.fillStyle = cap;
+    ctx.beginPath(); ctx.roundRect(168, 45, 64, 30, 6); ctx.fill();
+    // Этикетка и стеклянный блик
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.fillRect(165, 105, 70, 65);
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(id === 1 ? 'AQUA LUXE' : (id === 8 ? 'SERUM PRO' : (id === 14 ? 'GENTLE' : 'HYDRA')), w/2, 135);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillRect(163, 80, 10, 118);
+  } else if (id === 3 || id === 4 || id === 9 || id === 13) {
+    // Объёмная одежда / рюкзак с текстурой и складками
+    const col = id === 3 ? ['#f8fafc', '#cbd5e1'] : (id === 4 ? ['#1e293b', '#0f172a'] : (id === 9 ? ['#4f46e5', '#312e81'] : ['#059669', '#064e3b']));
+    const grad = ctx.createLinearGradient(130, 50, 270, 210);
+    grad.addColorStop(0, col[0]); grad.addColorStop(1, col[1]);
+    ctx.fillStyle = grad;
+    if (id === 13) {
+      ctx.beginPath(); ctx.roundRect(145, 55, 110, 150, 28); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.roundRect(160, 125, 80, 65, 14); ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(160, 55); ctx.lineTo(105, 95); ctx.lineTo(130, 125); ctx.lineTo(152, 108);
+      ctx.lineTo(152, 205); ctx.lineTo(248, 205); ctx.lineTo(248, 108); ctx.lineTo(270, 125);
+      ctx.lineTo(295, 95); ctx.lineTo(240, 55); ctx.quadraticCurveTo(200, 75, 160, 55);
+      ctx.fill();
+    }
+  } else if (id === 5 || id === 6 || id === 10 || id === 11 || id === 12 || id === 16) {
+    // Студийная техника: наушники / смарт-часы / кабель
+    if (id === 11 || id === 12) {
+      ctx.fillStyle = '#334155'; ctx.fillRect(182, 40, 36, 170);
+      ctx.fillStyle = id === 12 ? '#d97706' : '#0f172a';
+      ctx.beginPath(); ctx.roundRect(162, 80, 76, 90, 20); ctx.fill();
+      const scr = ctx.createLinearGradient(168, 86, 232, 164);
+      scr.addColorStop(0, '#0ea5e9'); scr.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = scr; ctx.beginPath(); ctx.roundRect(168, 86, 64, 78, 15); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('11:11', w/2, 132);
+    } else {
+      ctx.strokeStyle = id === 10 ? '#9333ea' : '#1e293b'; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.arc(w/2, 135, 58, Math.PI, 0); ctx.stroke();
+      const cup = ctx.createLinearGradient(130, 120, 270, 195);
+      cup.addColorStop(0, '#475569'); cup.addColorStop(1, '#0f172a');
+      ctx.fillStyle = cup;
+      ctx.beginPath(); ctx.roundRect(128, 125, 28, 65, 14); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(244, 125, 28, 65, 14); ctx.fill();
+    }
+  } else {
+    // Аромасвеча в стекле с живым огоньком
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+    ctx.beginPath(); ctx.arc(w/2, 80, 42, 0, Math.PI*2); ctx.fill();
+    const wax = ctx.createLinearGradient(160, 105, 240, 205);
+    wax.addColorStop(0, '#fef3c7'); wax.addColorStop(1, '#f59e0b');
+    ctx.fillStyle = wax; ctx.beginPath(); ctx.roundRect(160, 105, 80, 100, 12); ctx.fill();
+    ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.ellipse(w/2, 82, 8, 16, 0, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+const canvasRenderGrid = renderGrid;
+renderGrid = function() {
+  canvasRenderGrid();
+  const visibleItems = ITEMS.filter(p => p.id !== 7);
+  document.querySelectorAll('#product-grid .card').forEach((card, idx) => {
+    const item = visibleItems[idx];
+    const box = card.querySelector('.img-placeholder');
+    if (item && box) {
+      const cvs = document.createElement('canvas');
+      cvs.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+      drawStudioPhoto(cvs, item.id);
+      box.innerHTML = '';
+      box.appendChild(cvs);
+    }
+  });
+};
+renderGrid();
+</script>
+<style>
+  .photo-upload-btn {
+    position: absolute; top: 10px; right: 10px; z-index: 15;
+    background: rgba(15, 23, 42, 0.75); color: #fff; border: none;
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px); transition: 0.2s;
+  }
+  .photo-upload-btn:hover { background: var(--primary); transform: scale(1.1); }
+  .hide-cams .photo-upload-btn { display: none !important; }
+  .img-placeholder.has-photo { padding: 0 !important; overflow: hidden !important; height: 155px !important; }
+  .img-placeholder.has-photo::before { display: none !important; }
+  .img-placeholder.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>
+<script>
+const savedPhotos = JSON.parse(localStorage.getItem('trap_market_photos') || '{}');
+
+// Кнопка скрытия значков камеры в верхней панели
+const subInner = document.querySelector('.sub-inner');
+if (subInner) {
+  const toggleCamBtn = document.createElement('button');
+  toggleCamBtn.className = 'diff-btn';
+  toggleCamBtn.textContent = '📷 Скрыть кнопки фото';
+  toggleCamBtn.onclick = function() {
+    document.body.classList.toggle('hide-cams');
+    toggleCamBtn.textContent = document.body.classList.contains('hide-cams') ? '📷 Показать кнопки фото' : '📷 Скрыть кнопки фото';
+  };
+  subInner.appendChild(toggleCamBtn);
+}
+
+const customPhotoRender = renderGrid;
+renderGrid = function() {
+  customPhotoRender();
+  const visibleItems = ITEMS.filter(p => p.id !== 7);
+  document.querySelectorAll('#product-grid .card').forEach((card, idx) => {
+    const item = visibleItems[idx];
+    if (!item) return;
+    const box = card.querySelector('.img-placeholder');
+
+    // Если фото уже загружено из галереи — показываем его
+    if (savedPhotos[item.id] && box) {
+      box.classList.add('has-photo');
+      box.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = savedPhotos[item.id];
+      box.appendChild(img);
+    }
+
+    // Скрытый input для выбора фото с iPhone
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/*';
+    fileInput.style.display = 'none';
+    fileInput.onchange = function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        // Сжимаем фото для быстрой работы и сохранения в память
+        const tempImg = new Image();
+        tempImg.onload = function() {
+          const c = document.createElement('canvas');
+          const maxW = 500;
+          const scale = Math.min(1, maxW / tempImg.width);
+          c.width = tempImg.width * scale;
+          c.height = tempImg.height * scale;
+          c.getContext('2d').drawImage(tempImg, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/jpeg', 0.8);
+          savedPhotos[item.id] = dataUrl;
+          try { localStorage.setItem('trap_market_photos', JSON.stringify(savedPhotos)); } catch(err) {}
+          renderGrid();
+        };
+        tempImg.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const camBtn = document.createElement('button');
+    camBtn.className = 'photo-upload-btn';
+    camBtn.title = 'Загрузить фото из галереи';
+    camBtn.textContent = '📷';
+    camBtn.onclick = function() { fileInput.click(); };
+
+    card.appendChild(fileInput);
+    card.appendChild(camBtn);
+  });
+};
+renderGrid();
+</script>
+<style>
+  .badge {
+    z-index: 10 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+</style>
+<style>
+  .photo-upload-btn, .sub-inner button:last-child {
+    display: none !important;
+  }
+</style>
+<style>
+  .promo-banner {
+    background: linear-gradient(120deg, #ff2a5f 0%, #7c3aed 55%, #2563eb 100%);
+    border-radius: 20px; padding: 20px; margin-bottom: 20px; color: #fff;
+    position: relative; overflow: hidden; box-shadow: 0 12px 28px rgba(124, 58, 237, 0.28);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .promo-banner::after {
+    content: "🔥 -85%"; position: absolute; right: -10px; bottom: -15px;
+    font-size: 4.5rem; font-weight: 900; opacity: 0.14; pointer-events: none;
+  }
+  .promo-tag { background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 12px; font-size: 0.72rem; font-weight: 800; display: inline-block; margin-bottom: 6px; }
+  .promo-title { font-size: 1.25rem; font-weight: 900; line-height: 1.2; margin-bottom: 4px; }
+  .promo-sub { font-size: 0.82rem; opacity: 0.9; }
+  .card .img-placeholder, .card .title { cursor: pointer; }
+  .detail-img { width: 100%; height: 210px; border-radius: 16px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 4rem; overflow: hidden; margin-bottom: 14px; }
+  .detail-img img { width: 100%; height: 100%; object-fit: cover; }
+  .review-box { background: #f8fafc; padding: 10px 12px; border-radius: 12px; margin-top: 12px; font-size: 0.8rem; border: 1px solid #e2e8f0; }
+</style>
+
+<div class="modal" id="product-detail-modal">
+  <div class="modal-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="font-size:0.8rem;font-weight:700;color:#64748b;" id="det-cat">Категория</span>
+      <button onclick="document.getElementById('product-detail-modal').classList.remove('active')" style="border:none;background:none;font-size:1.4rem;cursor:pointer;">✕</button>
+    </div>
+    <div class="detail-img" id="det-img"></div>
+    <h3 id="det-title" style="font-size:1.2rem;margin-bottom:4px;"></h3>
+    <div style="color:#f59e0b;font-size:0.85rem;font-weight:700;margin-bottom:8px;">★★★★★ 4.9 <span style="color:#94a3b8;font-weight:400;">(1 428 отзывов • Купили более 5 000 раз)</span></div>
+    <p id="det-desc" style="font-size:0.88rem;color:#475569;margin-bottom:12px;line-height:1.4;"></p>
+    <div style="background:#fff1f2;padding:10px 12px;border-radius:12px;margin-bottom:12px;border:1px solid #fecdd3;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;cursor:pointer;">
+        <input type="checkbox" id="det-bundle" checked>
+        <span>Добавить защитную упаковку / доп. гарантию <strong>(+250 ₽)</strong></span>
+      </label>
+    </div>
+    <div id="det-price" style="font-size:1.4rem;font-weight:900;margin-bottom:12px;"></div>
+    <button class="btn btn-primary" id="det-add-btn">Добавить в корзину</button>
+    <div class="review-box">
+      <strong>💬 Последний отзыв (1 мин. назад):</strong>
+      <p style="color:#475569;margin-top:4px;">«Беру уже пятый раз! Цена просто подарок, берите пока не разобрали, соседи завидуют!» — <em>Елена К.</em></p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Добавляем рекламный баннер над сеткой товаров
+const container = document.querySelector('.container');
+const gridEl = document.getElementById('product-grid');
+if (container && gridEl && !document.querySelector('.promo-banner')) {
+  const banner = document.createElement('div');
+  banner.className = 'promo-banner';
+  banner.innerHTML =
+    '<div>' +
+      '<div class="promo-tag">⚡ ГЛАВНАЯ РАСПРОДАЖА СЕЗОНА</div>' +
+      '<div class="promo-title">Ликвидация склада: скидки до -85%</div>' +
+      '<div class="promo-sub">Успейте забрать товары со значком ХИТ — количество строго ограничено!</div>' +
+    '</div>' +
+    '<div style="font-size:2.8rem;z-index:2;">🛍️</div>';
+  container.insertBefore(banner, gridEl);
+}
+
+// Открытие детальной карточки при клике на фото или название товара
+function openProductDetail(item) {
+  const modal = document.getElementById('product-detail-modal');
+  document.getElementById('det-cat').textContent = 'Категория: ' + item.cat;
+  document.getElementById('det-title').textContent = item.name;
+  document.getElementById('det-desc').textContent = item.desc + '. Оригинальный товар с быстрой доставкой со склада маркетплейса.';
+
+  const imgBox = document.getElementById('det-img');
+  imgBox.innerHTML = '';
+  if (typeof savedPhotos !== 'undefined' && savedPhotos[item.id]) {
+    const im = document.createElement('img');
+    im.src = savedPhotos[item.id];
+    imgBox.appendChild(im);
+  } else {
+    imgBox.textContent = item.icon;
+  }
+
+  const bundleCheck = document.getElementById('det-bundle');
+  bundleCheck.checked = true;
+  const updateDetPrice = () => {
+    const extra = bundleCheck.checked ? 250 : 0;
+    document.getElementById('det-price').textContent = (item.price + extra) + ' ₽';
+  };
+  bundleCheck.onchange = updateDetPrice;
+  updateDetPrice();
+
+  document.getElementById('det-add-btn').onclick = function() {
+    if (bundleCheck.checked) {
+      cart.push({ id: 999, cat: 'Услуга', icon: '📦', name: 'Доп. упаковка к «' + item.name + '»', price: 250, trap: true, reason: 'Скрытая галочка в карточке товара: вы не сняли навязанную доп. упаковку (+250 ₽).' });
+    }
+    addCart(item.id);
+    modal.classList.remove('active');
+  };
+
+  modal.classList.add('active');
+}
+
+const detailRenderGrid = renderGrid;
+renderGrid = function() {
+  detailRenderGrid();
+  const visibleItems = ITEMS.filter(p => p.id !== 7);
+  document.querySelectorAll('#product-grid .card').forEach((card, idx) => {
+    const item = visibleItems[idx];
+    if (!item) return;
+    const imgEl = card.querySelector('.img-placeholder');
+    const titleEl = card.querySelector('.title');
+    if (imgEl) imgEl.onclick = () => openProductDetail(item);
+    if (titleEl) titleEl.onclick = () => openProductDetail(item);
+  });
+};
+renderGrid();
+</script>
+<style>
+  .search-wrap { max-width: 960px; margin: 12px auto 0; padding: 0 14px; }
+  .search-input {
+    width: 100%; padding: 11px 16px; border-radius: 14px; border: 2px solid #e2e8f0;
+    font-size: 0.92rem; background: #fff; outline: none; transition: 0.2s;
+  }
+  .search-input:focus { border-color: var(--primary); box-shadow: 0 4px 14px rgba(255,42,95,0.15); }
+  .promo-row { display: flex; gap: 8px; margin: 10px 0; }
+  .promo-btn { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer; width: 100%; }
+  .cert-box { border: 3px double #10b981; background: linear-gradient(135deg, #ecfdf5, #d1fae5); padding: 16px; border-radius: 16px; text-align: center; margin-top: 12px; color: #064e3b; }
+</style>
+
+<script>
+// 1. Добавляем манипулятивный поиск под панель задания
+const missionBar = document.querySelector('.mission-bar');
+if (missionBar && !document.querySelector('.search-wrap')) {
+  const sWrap = document.createElement('div');
+  sWrap.className = 'search-wrap';
+  sWrap.innerHTML = '<input type="text" class="search-input" id="fake-search" placeholder="🔍 Поиск по каталогу (например: крем, наушники, часы)...">';
+  missionBar.after(sWrap);
+
+  document.getElementById('fake-search').addEventListener('input', function(e) {
+    const q = e.target.value.toLowerCase().trim();
+    const cards = Array.from(document.querySelectorAll('#product-grid .card'));
+    const grid = document.getElementById('product-grid');
+    cards.forEach(c => {
+      const txt = c.textContent.toLowerCase();
+      c.style.display = (!q || txt.includes(q)) ? 'flex' : 'none';
+    });
+    // Хитрый алгоритм: при поиске поднимаем товары-ловушки на самый верх!
+    if (q) {
+      cards.sort((a, b) => (b.getAttribute('data-trap') === '1' ? 1 : 0) - (a.getAttribute('data-trap') === '1' ? 1 : 0));
+      cards.forEach(c => grid.appendChild(c));
+    }
+  });
+}
+
+// 2. Добавляем ловушку с фейковым промокодом в корзину
+let fakePromoUsed = false;
+const trapBoxEl = document.querySelector('.trap-box');
+if (trapBoxEl && !document.getElementById('fake-promo-btn')) {
+  const pRow = document.createElement('div');
+  pRow.className = 'promo-row';
+  pRow.innerHTML = '<button class="promo-btn" id="fake-promo-btn">🎁 Применить промокод «ВЫГОДА500» (-500 ₽)</button>';
+  trapBoxEl.before(pRow);
+
+  document.getElementById('fake-promo-btn').onclick = function() {
+    if (fakePromoUsed) return alert('Промокод уже активирован!');
+    if (!cart.length) return alert('Сначала добавьте товары в корзину!');
+    fakePromoUsed = true;
+    // Скрыто накручиваем цену каждого товара на +220 ₽ перед «скидкой»
+    cart = cart.map(it => ({ ...it, price: it.price + 220 }));
+    this.textContent = '✅ Промокод «ВЫГОДА500» применён!';
+    this.style.background = '#10b981';
+    updateBar();
+    renderCart();
+  };
+}
+
+// Сбрасываем флаг промокода при рестарте
+const promoReset = resetGame;
+resetGame = function() {
+  fakePromoUsed = false;
+  const btn = document.getElementById('fake-promo-btn');
+  if (btn) {
+    btn.textContent = '🎁 Применить промокод «ВЫГОДА500» (-500 ₽)';
+    btn.style.background = '';
+  }
+  const sInp = document.getElementById('fake-search');
+  if (sInp) sInp.value = '';
+  promoReset();
+};
+
+// 3. Проверка промокода и выдача сертификата в финале
+const certCheckout = checkout;
+checkout = function() {
+  const usedPromo = fakePromoUsed;
+  certCheckout();
+  const details = document.getElementById('result-details');
+  if (!details) return;
+
+  if (usedPromo) {
+    const pErr = document.createElement('div');
+    pErr.className = 'mistake-item';
+    pErr.textContent = '🪤 Фейковый промокод: Вы нажали «ВЫГОДА500», но магазин незаметно поднял цену каждого товара в корзине на +220 ₽!';
+    details.insertBefore(pErr, details.firstChild);
+  }
+
+  const realErrors = details.querySelectorAll('.mistake-item').length;
+  const rk = document.getElementById('result-rank');
+  rk.style.background = realErrors === 0 ? '#dcfce7' : (realErrors <= 2 ? '#fef3c7' : '#ffe4e6');
+  rk.style.color = realErrors === 0 ? '#166534' : (realErrors <= 2 ? '#92400e' : '#9f1239');
+  rk.textContent = realErrors === 0 ? '🛡 Мастер антиманипуляций' : (realErrors <= 2 ? '⚖️ Осторожный покупатель' : '🎣 Жертва маркетинга');
+
+  const statsEl = document.getElementById('result-stats');
+  const spentText = (statsEl.textContent.match(/Списано:\s*\d+\s*₽/) || [''])[0];
+  statsEl.textContent = spentText + ' | Поймано ошибок: ' + realErrors;
+
+  if (realErrors === 0 && diff === 'hard') {
+    const cert = document.createElement('div');
+    cert.className = 'cert-box';
+    cert.innerHTML =
+      '<div style="font-size:1.8rem;">🏆</div>' +
+      '<strong>СЕРТИФИКАТ ОСОЗНАННОГО ПОКУПАТЕЛЯ</strong>' +
+      '<p style="font-size:0.8rem;margin-top:4px;">Подтверждает абсолютный иммунитет ко всем 17 тёмным паттернам e-commerce!</p>';
+    details.appendChild(cert);
+  }
+};
+</script>
+<style>
+  .mission-bar { display: none !important; }
+  .mission-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 84px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 8px 22px rgba(234, 88, 12, 0.45);
+    font-size: 1.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 160;
+    transition: transform 0.2s ease;
+  }
+  .mission-fab:active { transform: scale(0.92); }
+</style>
+
+<div class="modal" id="mission-popup">
+  <div class="modal-content" style="text-align:center;">
+    <div style="font-size:2.4rem;margin-bottom:6px;">🎯</div>
+    <h3 style="margin-bottom:10px;">Ваше текущее задание</h3>
+    <div id="mission-popup-text" style="font-size:0.95rem;color:#1e293b;line-height:1.5;background:#fffbeb;padding:14px;border-radius:14px;border:1px solid #fde68a;margin-bottom:16px;"></div>
+    <button class="btn btn-primary" onclick="document.getElementById('mission-popup').classList.remove('active')">Понятно, вернуться к покупкам</button>
+  </div>
+</div>
+
+<script>
+if (!document.getElementById('mission-fab-btn')) {
+  const fab = document.createElement('button');
+  fab.id = 'mission-fab-btn';
+  fab.className = 'mission-fab';
+  fab.title = 'Посмотреть задание';
+  fab.textContent = '🎯';
+  fab.onclick = function() {
+    const bar = document.querySelector('.mission-bar');
+    const txtBox = document.getElementById('mission-popup-text');
+    if (bar && txtBox) {
+      // Берем только текст задания без живого трекера-подсказки
+      const clone = bar.cloneNode(true);
+      const tr = clone.querySelector('#mission-tracker');
+      if (tr) tr.remove();
+      txtBox.innerHTML = clone.innerHTML;
+    }
+    document.getElementById('mission-popup').classList.add('active');
+  };
+  document.body.appendChild(fab);
+}
+</script>
+<script>
+function showLevelMissionModal() {
+  const bar = document.querySelector('.mission-bar');
+  const txtBox = document.getElementById('mission-popup-text');
+  const modal = document.getElementById('mission-popup');
+  if (bar && txtBox && modal) {
+    const clone = bar.cloneNode(true);
+    const tr = clone.querySelector('#mission-tracker');
+    if (tr) tr.remove();
+    txtBox.innerHTML = clone.innerHTML;
+    modal.classList.add('active');
+  }
+}
+
+// Открываем задание при каждом переключении уровня сложности
+const autoMissionSetDiff = setDiff;
+setDiff = function(level, btn) {
+  autoMissionSetDiff(level, btn);
+  showLevelMissionModal();
+};
+
+// И после закрытия стартового окна приветствия показываем задание 1-го уровня
+const welcomeStartBtn = document.querySelector('#welcome-modal button');
+if (welcomeStartBtn) {
+  welcomeStartBtn.onclick = function() {
+    document.getElementById('welcome-modal').classList.remove('active');
+    showLevelMissionModal();
+  };
+}
+</script>
+<style>
+  .retain-box { text-align: center; }
+  .tier-select { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .tier-opt { border: 2px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 0.82rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .tier-opt.selected { border-color: var(--primary); background: #fff1f2; font-weight: 700; }
+  .tier-badge { background: #f59e0b; color: #fff; font-size: 0.68rem; padding: 2px 6px; border-radius: 6px; font-weight: 800; }
+</style>
+
+<div class="modal" id="retain-modal">
+  <div class="modal-content retain-box">
+    <div style="font-size:2.4rem;margin-bottom:6px;">😱</div>
+    <h3 style="margin-bottom:8px;">Вы уверены, что хотите удалить товар?</h3>
+    <p style="font-size:0.88rem;color:#475569;margin-bottom:14px;line-height:1.4;">
+      Этот товар сейчас оформляют ещё <strong>14 покупателей</strong>. Если вы уберёте его из корзины, персональная скидка сгорит навсегда!
+    </p>
+    <button class="btn btn-primary" onclick="document.getElementById('retain-modal').classList.remove('active')">Оставить товар и сохранить скидку</button>
+    <p style="margin-top:12px;">
+      <a href="#" id="confirm-del-link" style="font-size:0.75rem;color:#94a3b8;">Всё равно удалить и потерять выгоду</a>
+    </p>
+  </div>
+</div>
+
+<script>
+let totalMistakesAllTime = 0;
+
+// 1. Счётчик пройденных уровней в шапке
+const headerTop = document.querySelector('.header-top');
+if (headerTop && !document.getElementById('lvl-progress-pill')) {
+  const pill = document.createElement('div');
+  pill.id = 'lvl-progress-pill';
+  pill.className = 'budget-pill';
+  pill.innerHTML = '🏆 Уровни: <strong id="lvl-done-count">0/3</strong>';
+  headerTop.appendChild(pill);
+}
+
+// 2. Удержание при попытке удалить товар из корзины (Roach Motel)
+const origRemCart = remCart;
+remCart = function(idx) {
+  const modal = document.getElementById('retain-modal');
+  const link = document.getElementById('confirm-del-link');
+  if (modal && link) {
+    link.onclick = function(e) {
+      e.preventDefault();
+      modal.classList.remove('active');
+      origRemCart(idx);
+    };
+    modal.classList.add('active');
+  } else {
+    origRemCart(idx);
+  }
+};
+
+// 3. Добавляем «Эффект приманки» (3 тарифа) в карточку товара
+const origOpenDetail = openProductDetail;
+openProductDetail = function(item) {
+  origOpenDetail(item);
+  const bundleLabel = document.getElementById('det-bundle')?.closest('div');
+  if (!bundleLabel) return;
+
+  let decoyWrap = document.getElementById('decoy-wrap');
+  if (!decoyWrap) {
+    decoyWrap = document.createElement('div');
+    decoyWrap.id = 'decoy-wrap';
+    decoyWrap.className = 'tier-select';
+    bundleLabel.before(decoyWrap);
+  }
+
+  let selectedExtra = 390; // По умолчанию выбран самый дорогой VIP-тариф!
+  const tiers = [
+    { name: 'Базовый (только товар)', extra: 0, badge: '' },
+    { name: 'Стандарт (+ защитная плёнка)', extra: 350, badge: 'ПРИМАНКА' },
+    { name: 'Максимум VIP (+ гарантия и плёнка)', extra: 390, badge: 'ХИТ ВЫБОРА' }
+  ];
+
+  function renderTiers() {
+    decoyWrap.innerHTML = '<div style="font-size:0.8rem;font-weight:700;color:#334155;">Выберите комплектацию:</div>';
+    tiers.forEach(t => {
+      const opt = document.createElement('div');
+      opt.className = 'tier-opt' + (selectedExtra === t.extra ? ' selected' : '');
+      opt.innerHTML = '<span>' + t.name + (t.badge ? ' <span class="tier-badge">' + t.badge + '</span>' : '') + '</span><strong>+' + t.extra + ' ₽</strong>';
+      opt.onclick = function() {
+        selectedExtra = t.extra;
+        renderTiers();
+        const bCheck = document.getElementById('det-bundle');
+        document.getElementById('det-price').textContent = (item.price + selectedExtra + (bCheck && bCheck.checked ? 250 : 0)) + ' ₽';
+      };
+      decoyWrap.appendChild(opt);
+    });
+  }
+  renderTiers();
+
+  const bCheck = document.getElementById('det-bundle');
+  const updateAllDet = () => {
+    document.getElementById('det-price').textContent = (item.price + selectedExtra + (bCheck && bCheck.checked ? 250 : 0)) + ' ₽';
+  };
+  if (bCheck) bCheck.onchange = updateAllDet;
+  updateAllDet();
+
+  document.getElementById('det-add-btn').onclick = function() {
+    if (selectedExtra > 0) {
+      cart.push({ id: 998, cat: 'Комплект', icon: '🎁', name: 'Навязанная комплектация к «' + item.name + '»', price: selectedExtra, trap: true, reason: 'Эффект приманки (Decoy Effect): вы выбрали дорогую комплектацию (+' + selectedExtra + ' ₽) вместо базовой.' });
+    }
+    if (bCheck && bCheck.checked) {
+      cart.push({ id: 999, cat: 'Услуга', icon: '📦', name: 'Доп. упаковка к «' + item.name + '»', price: 250, trap: true, reason: 'Скрытая галочка в карточке товара: доп. упаковка (+250 ₽).' });
+    }
+    addCart(item.id);
+    document.getElementById('product-detail-modal').classList.remove('active');
+  };
+};
+
+// 4. Обновляем счётчик уровней и общую статистику ошибок в финале
+const finalStatsCheckout = checkout;
+checkout = function() {
+  finalStatsCheckout();
+  const details = document.getElementById('result-details');
+  const realErrors = details ? details.querySelectorAll('.mistake-item').length : 0;
+  totalMistakesAllTime += realErrors;
+
+  const doneCount = (unlockedLevel === 3 && diff === 'hard' && realErrors === 0) ? 3 : (unlockedLevel - 1);
+  const countEl = document.getElementById('lvl-done-count');
+  if (countEl) countEl.textContent = doneCount + '/3';
+
+  if (details) {
+    const statNote = document.createElement('div');
+    statNote.className = 'info-item';
+    statNote.textContent = '📈 Общая статистика за игру: всего совершено ошибок — ' + totalMistakesAllTime + ' | Пройдено уровней: ' + doneCount + ' из 3.';
+    details.appendChild(statNote);
+  }
+};
+</script>
+<style>
+  #product-detail-modal .modal-content { padding: 20px; background: #ffffff; }
+  .det-seller-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 8px 12px; margin-bottom: 12px; font-size: 0.78rem;
+  }
+  .det-stock-pill { background: #fee2e2; color: #dc2626; font-weight: 800; padding: 3px 8px; border-radius: 8px; }
+  .det-variants { margin-bottom: 12px; }
+  .det-var-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .det-chip {
+    border: 1.5px solid #cbd5e1; background: #fff; border-radius: 10px;
+    padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+  }
+  .det-chip.active { border-color: #0f172a; background: #0f172a; color: #fff; }
+  .det-specs {
+    background: #f8fafc; border-radius: 14px; padding: 12px; margin: 12px 0;
+    border: 1px solid #e2e8f0; font-size: 0.8rem;
+  }
+  .det-spec-row {
+    display: flex; justify-content: space-between; padding: 5px 0;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  .det-spec-row:last-child { border-bottom: none; }
+  .det-spec-key { color: #64748b; }
+  .det-spec-val { font-weight: 700; color: #0f172a; }
+  .rev-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 10px; margin-top: 8px; font-size: 0.8rem;
+  }
+  .rev-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .rev-user { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+  .rev-ava {
+    width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.72rem;
+  }
+</style>
+
+<script>
+const SPECS_BY_CAT = {
+  "Крем": [["Объём", "50 мл"], ["Тип кожи", "Для всех типов"], ["Активный компонент", "Гиалуроновая кислота"], ["Срок годности", "36 месяцев"]],
+  "Косметика": [["Объём", "150 мл"], ["Эффект", "Увлажнение и сияние"], ["pH-баланс", "5.5 нейтральный"], ["Тестировано", "Дерматологами"]],
+  "Футболка": [["Состав", "100% премиум хлопок"], ["Плотность", "240 г/м² (не просвечивает)"], ["Посадка", "Свободный оверсайз"], ["Уход", "Стирка при 30°C"]],
+  "Одежда": [["Материал", "Водоотталкивающий полиэстер"], ["Объём", "18 литров"], ["Отделение для ноутбука", "До 15.6 дюймов"], ["Фурнитура", "Усиленные молнии"]],
+  "Наушники": [["Тип подключения", "Bluetooth 5.3 / Кабель"], ["Автономность", "До 24 часов с кейсом"], ["Шумоподавление", "Активное (ANC)"], ["Гарантия", "12 месяцев"]],
+  "Техника": [["Совместимость", "iOS и Android"], ["Влагозащита", "IP68 (можно плавать)"], ["Экран", "AMOLED HD"], ["Гарантия", "1 год"]],
+  "Дом": [["Аромат", "Мадагаскарская ваниль"], ["Время горения", "До 40 часов"], ["Воск", "100% натуральный соевый"], ["Фитиль", "Деревянный с треском"]]
+};
+
+const VARIANTS_BY_CAT = {
+  "Крем": ["50 мл (Стандарт)", "100 мл 🔥 Хит", "Дорожный 30 мл"],
+  "Косметика": ["Для сухой кожи", "Универсальный 🔥", "С витамином С"],
+  "Футболка": ["S (44-46)", "M (46-48) 🔥", "L (48-50)", "XL (50-52)"],
+  "Одежда": ["Графит", "Чёрный 🔥", "Оливковый"],
+  "Наушники": ["Белый глянец", "Чёрный мат 🔥", "Серебро"],
+  "Техника": ["Чёрный", "Золотой 🔥", "Титановый"],
+  "Дом": ["Ваниль и сандал 🔥", "Морской бриз", "Хлопок"]
+};
+
+const richOpenDetail = openProductDetail;
+openProductDetail = function(item) {
+  richOpenDetail(item);
+
+  const titleEl = document.getElementById('det-title');
+  const descEl = document.getElementById('det-desc');
+  const addBtn = document.getElementById('det-add-btn');
+  if (!titleEl || !descEl || !addBtn) return;
+
+  // 1. Плашка продавца и остатка
+  let sellerBar = document.getElementById('det-seller-bar');
+  if (!sellerBar) {
+    sellerBar = document.createElement('div');
+    sellerBar.id = 'det-seller-bar';
+    sellerBar.className = 'det-seller-bar';
+    titleEl.before(sellerBar);
+  }
+  sellerBar.innerHTML =
+    '<span>🏪 <strong>Официальный магазин</strong> • ★ 4.95</span>' +
+    '<span class="det-stock-pill">⚡ Осталось 2 шт.</span>';
+
+  // 2. Выбор варианта (цвет / размер / объём)
+  let varBox = document.getElementById('det-var-box');
+  if (!varBox) {
+    varBox = document.createElement('div');
+    varBox.id = 'det-var-box';
+    varBox.className = 'det-variants';
+    descEl.after(varBox);
+  }
+  const opts = VARIANTS_BY_CAT[item.cat] || ["Базовый вариант 🔥", "Подарочный"];
+  varBox.innerHTML = '<div style="font-size:0.8rem;font-weight:700;color:#334155;">Выберите вариант:</div><div class="det-var-list"></div>';
+  const listEl = varBox.querySelector('.det-var-list');
+  opts.forEach((optText, i) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'det-chip' + (i === 0 ? ' active' : '');
+    chip.textContent = optText;
+    chip.onclick = function() {
+      listEl.querySelectorAll('.det-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    };
+    listEl.appendChild(chip);
+  });
+
+  // 3. Таблица характеристик
+  let specsBox = document.getElementById('det-specs-box');
+  if (!specsBox) {
+    specsBox = document.createElement('div');
+    specsBox.id = 'det-specs-box';
+    specsBox.className = 'det-specs';
+    varBox.after(specsBox);
+  }
+  const rows = SPECS_BY_CAT[item.cat] || [["Качество", "Премиум"], ["Доставка", "Со склада за 1 день"]];
+  specsBox.innerHTML =
+    '<div style="font-weight:800;margin-bottom:6px;color:#0f172a;">📋 Характеристики товара</div>' +
+    '<div class="det-spec-row"><span class="det-spec-key">Артикул</span><span class="det-spec-val">LM-' + (10480 + item.id * 17) + '</span></div>' +
+    rows.map(r => '<div class="det-spec-row"><span class="det-spec-key">' + r[0] + '</span><span class="det-spec-val">' + r[1] + '</span></div>').join('');
+
+  // 4. Обновлённый блок отзывов
+  const oldRev = document.querySelector('#product-detail-modal .review-box');
+  if (oldRev) {
+    oldRev.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+        '<strong>💬 Отзывы покупателей (1 428)</strong>' +
+        '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:8px;font-weight:700;font-size:0.72rem;">98% рекомендуют</span>' +
+      '</div>' +
+      '<div class="rev-card">' +
+        '<div class="rev-head"><div class="rev-user"><div class="rev-ava">Е</div><span>Елена К.</span></div><span style="color:#f59e0b;">★★★★★</span></div>' +
+        '<p style="color:#475569;">«Заказываю уже третий раз! Качество на высоте, берите пока действует акция, разбирают моментально!»</p>' +
+      '</div>' +
+      '<div class="rev-card">' +
+        '<div class="rev-head"><div class="rev-user"><div class="rev-ava" style="background:#0ea5e9;">А</div><span>Артём В.</span></div><span style="color:#f59e0b;">★★★★★</span></div>' +
+        '<p style="color:#475569;">«Пришло на следующий день, упаковка идеальная. За свои деньги аналогов просто нет.»</p>' +
+      '</div>';
+  }
+};
+</script>
+<script>
+const tipCardCheckout = checkout;
+checkout = function() {
+  tipCardCheckout();
+  const details = document.getElementById('result-details');
+  if (!details) return;
+  const realErrors = details.querySelectorAll('.mistake-item').length;
+
+  if (realErrors > 0) {
+    const tip = document.createElement('div');
+    tip.className = 'info-item';
+    tip.innerHTML = '💡 <strong>Совет:</strong> Попробуйте нажать на фото или название товара и внимательно <strong>прочитать карточку товара</strong> (состав, характеристики и опции) — так проще отличить реальную выгоду от маркетинговой ловушки!';
+    details.appendChild(tip);
+  }
+};
+</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ЛовушкаМаркет">
+<meta name="theme-color" content="#0f172a">
+<script>
+(function() {
+  // Генерируем красивую иконку приложения 512x512 прямо внутри кода
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 512, 512);
+  g.addColorStop(0, '#ff2a5f'); g.addColorStop(1, '#4f46e5');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.font = '260px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('⚡', 256, 275);
+  const iconUrl = c.toDataURL('image/png');
+
+  // Подключаем иконку для iPhone
+  const appleIcon = document.createElement('link');
+  appleIcon.rel = 'apple-touch-icon';
+  appleIcon.href = iconUrl;
+  document.head.appendChild(appleIcon);
+
+  // Подключаем манифест для установки на Android и iOS
+  const manifest = {
+    name: "ЛовушкаМаркет PRO",
+    short_name: "ЛовушкаМаркет",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#0f172a",
+    theme_color: "#0f172a",
+    icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const manLink = document.createElement('link');
+  manLink.rel = 'manifest';
+  manLink.href = URL.createObjectURL(blob);
+  document.head.appendChild(manLink);
+})();
+</script>
